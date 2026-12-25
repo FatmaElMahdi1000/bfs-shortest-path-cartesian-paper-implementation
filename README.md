@@ -157,6 +157,21 @@ BFS (Breadth-First Search) explores a graph **level by level**. It visits all no
 - BFS explores nodes in increasing order of distance from the start.
 - Therefore, when the goal is dequeued/discovered first, that route has the minimum number of steps.
 
+### BFS exploration by levels (same sample grid)
+
+```text
+Level 0: (0,0)
+Level 1: (1,0)
+Level 2: (2,0)
+Level 3: (3,0), (1,1)
+Level 4: (4,0), (2,1), (1,2)
+Level 5: (3,1), (2,2)=GOAL  <-- stop here (first time goal is reached)
+
+Visited order (FIFO queue): (0,0),(1,0),(2,0),(3,0),(1,1),(4,0),(2,1),(1,2),(3,1),(2,2)
+```
+
+This shows why BFS finds the goal at the minimum number of moves.
+
 ---
 
 ## How the shortest path is constructed (parent map)
