@@ -13,16 +13,23 @@ This project models a 2D Cartesian grid as a graph and uses **Breadth-First Sear
 - Converts walkable grid cells into a **graph** (`Map<string, position[]>`) where each node is connected to its valid 4-direction neighbors.
 - Runs **BFS** from a start position to a goal position.
 - Reconstructs the **shortest path** using a `parent` map.
-- Includes a browser **visualizer** (`visual.html`) that animates BFS exploration and the final shortest path.
+- Includes a browser **visualizer** (`src/UI/visualization.html`) that animates BFS exploration and the final shortest path.
+- Includes a PostgreSQL schema (`db/schema.sql` + `src/schema.ts`) initialized with Docker Compose.
 
 ## Project structure
 
 ```text
 BFS-Paper/
-├── pathFinderAI.ts   # Main implementation: grid helpers, graph building, BFS, path reconstruction
-├── Queue.ts          # Small scratch/notes file showing the queue concept
-├── visual.html       # Interactive browser visualizer (click to place start/goal/obstacles)
-├── package.json      # Dev dependencies (TypeScript, tsx)
+├── src/
+│   ├── pathFinderAI.ts        # Main implementation: grid helpers, graph building, BFS, path reconstruction
+│   ├── Queue.ts               # Small scratch/notes file showing the queue concept
+│   ├── schema.ts              # Drizzle ORM schema (Login form + BFS tables)
+│   └── UI/                    # Browser visualizer pages (index.html, visualization.html, learn.html)
+├── db/schema.sql              # PostgreSQL DDL + seeded sample BFS run
+├── docker-compose.yml         # postgres:17 on port 56112, loads db/schema.sql
+├── drizzle.config.ts          # Drizzle Kit configuration (uses DATABASE_URL)
+├── .env.example               # Example environment variables
+├── package.json               # Dependencies (TypeScript, tsx, drizzle-orm, drizzle-kit, zod)
 └── README.md
 ```
 
@@ -98,23 +105,23 @@ Example (conceptual) graph edges for the sample grid:
 
 ```mermaid
 graph LR
-    A["(0,0)"] --- B["(1,0)"]
-    B --- C["(2,0)"]
-    C --- D["(3,0)"]
-    D --- E["(4,0)"]
+    S["(0,0) START"] --- B["(0,1)"]
+    B --- C["(0,2)"]
+    C --- D["(0,3)"]
+    D --- E["(0,4)"]
     B --- F["(1,1)"]
-    C --- G["(2,1)"]
-    D --- H["(3,1)"]
+    C --- G["(1,2)"]
+    D --- H["(1,3)"]
     F --- G
     G --- H
-    F --- I["(1,2)"]
+    F --- I["(2,1)"]
     G --- J["(2,2) GOAL"]
-    H --- K["(3,2)"]
+    H --- K["(2,3)"]
     I --- J
     J --- K
 ```
 
-> Nodes like `(0,1)`, `(4,1)`, `(0,2)`, `(4,2)` are obstacles and are not added to the graph.
+> Nodes like `(1,0)`, `(1,4)`, `(2,0)`, `(2,4)` are obstacles and are not added to the graph.
 
 ---
 
@@ -161,13 +168,13 @@ BFS (Breadth-First Search) explores a graph **level by level**. It visits all no
 
 ```text
 Level 0: (0,0)
-Level 1: (1,0)
-Level 2: (2,0)
-Level 3: (3,0), (1,1)
-Level 4: (4,0), (2,1), (1,2)
-Level 5: (3,1), (2,2)=GOAL  <-- stop here (first time goal is reached)
+Level 1: (0,1)
+Level 2: (1,1), (0,2)
+Level 3: (2,1), (1,2), (0,3)
+Level 4: (2,2)=GOAL, (1,3), (0,4)  <-- goal first reached here (4 moves)
 
-Visited order (FIFO queue): (0,0),(1,0),(2,0),(3,0),(1,1),(4,0),(2,1),(1,2),(3,1),(2,2)
+Visited order (FIFO queue, exact output of code):
+(0,0), (0,1), (1,1), (0,2), (2,1), (1,2), (0,3), (2,2), (1,3), (0,4)
 ```
 
 This shows why BFS finds the goal at the minimum number of moves.
@@ -185,10 +192,10 @@ when we discover neighbor N from current C  =>  parent[N] = C
 
 ### Example parent chain (for this grid)
 
-Starting at `(0,0)` and moving toward `(2,2)`, one shortest path discovered by BFS is:
+Starting at `(0,0)` and moving toward `(2,2)`, the shortest path discovered by the code is:
 
 ```text
-(0,0) <- (1,0) <- (2,0) <- (2,1) <- (2,2)
+(0,0) <- (0,1) <- (1,1) <- (2,1) <- (2,2)
   ^                                   ^
 start                                goal
 ```
@@ -197,9 +204,10 @@ So the parent map contains (conceptually):
 
 ```text
 parent[(0,0)] = null
-parent[(1,0)] = (0,0)
-parent[(2,0)] = (1,0)
-parent[(2,1)] = (2,0)
+parent[(0,1)] = (0,0)
+parent[(1,1)] = (0,1)
+parent[(0,2)] = (0,1)
+parent[(2,1)] = (1,1)
 parent[(2,2)] = (2,1)   // goal reached
 ```
 
@@ -222,7 +230,7 @@ return path.reverse(); // [start, ..., goal]
 Result:
 
 ```text
-(0,0) -> (1,0) -> (2,0) -> (2,1) -> (2,2)
+(0,0) -> (0,1) -> (1,1) -> (2,1) -> (2,2)
 ```
 
 ### Shortest path on the grid
@@ -230,11 +238,11 @@ Result:
 ```text
       x=0   x=1   x=2   x=3   x=4
     +-----+-----+-----+-----+-----+
-y=0 |  S  |  *  |  *  |  .  |  .  |
+y=0 |  S  |  *  |  .  |  .  |  .  |
     +-----+-----+-----+-----+-----+
-y=1 |  #  |  .  |  *  |  .  |  #  |
+y=1 |  #  |  *  |  .  |  .  |  #  |
     +-----+-----+-----+-----+-----+
-y=2 |  #  |  .  |  G  |  .  |  #  |
+y=2 |  #  |  *  |  G  |  .  |  #  |
     +-----+-----+-----+-----+-----+
 
 * = shortest path (4 moves, 5 cells)
@@ -252,10 +260,10 @@ y=2 |  #  |  .  |  G  |  .  |  #  |
 
 ```bash
 npm install
-npx tsx pathFinderAI.ts
+npx tsx src/pathFinderAI.ts
 ```
 
-Expected output (shape):
+Expected output:
 
 ```text
 Goal found!
@@ -263,17 +271,21 @@ BFS result: {
   path: [
     { y: 0, x: 0 },
     { y: 0, x: 1 },
-    { y: 0, x: 2 },
-    { y: 1, x: 2 },
+    { y: 1, x: 1 },
+    { y: 2, x: 1 },
     { y: 2, x: 2 }
   ],
-  visited: [ ... ]
+  visited: [
+    { y: 0, x: 0 }, { y: 0, x: 1 }, { y: 1, x: 1 }, { y: 0, x: 2 },
+    { y: 2, x: 1 }, { y: 1, x: 2 }, { y: 0, x: 3 }, { y: 2, x: 2 },
+    { y: 1, x: 3 }, { y: 0, x: 4 }
+  ]
 }
 ```
 
 ## Run the visualizer
 
-Open `visual.html` in a browser:
+Open `src/UI/visualization.html` in a browser:
 
 1. Click a cell to place the **Start** (green).
 2. Click another cell to place the **Goal** (red).
@@ -286,8 +298,60 @@ Open `visual.html` in a browser:
 
 - Movement is **4-directional** (up/down/left/right). Diagonal movement is not included.
 - The grid is unweighted, which is exactly the case where BFS gives the shortest path.
-- `Queue.ts` is a small learning/scratch file kept to show the queue idea; the main BFS logic lives in `pathFinderAI.ts`.
+- `src/Queue.ts` is a small learning/scratch file kept to show the queue idea; the main BFS logic lives in `src/pathFinderAI.ts`.
 
 ## Reference
 
 - Fatma Mohamed, *Breadth-First Search Approach for Shortest Path Solution in Cartesian Area* (course paper implementation).
+
+---
+
+## Environment & Database Setup (Docker)
+
+### 1. Set the environment variables
+
+Copy `.env.example` to `.env` (or create `.env`) with:
+
+```env
+APP_ENV=development
+DATABASE_URL=postgresql://BFS:123@localhost:56112/BFS
+```
+
+- `APP_ENV=development` — local development mode.
+- `DATABASE_URL` — connection string for the PostgreSQL container (user `BFS`, password `123`, host `localhost`, port `56112`, database `BFS`).
+
+### 2. Start PostgreSQL with Docker
+
+```bash
+docker compose up -d
+```
+
+`docker-compose.yml` starts `postgres:17` (container name `BFS`), maps `56112:5432`, and automatically runs `db/schema.sql` on the first start via `/docker-entrypoint-initdb.d/001_schema.sql`.
+
+### 3. What the schema contains (`db/schema.sql` / `src/schema.ts`)
+
+| Table | Purpose |
+|-------|---------|
+| `"Login"` | Student login form (`userForm` in `src/schema.ts`) |
+| `grids` | One Cartesian grid (`rows`, `cols`) |
+| `grid_cells` | `grid[y][x]` values (`0` free, `1` obstacle, `2` goal) |
+| `graph_nodes` | Walkable nodes from `buildGraph()`, keyed `"x,y"` |
+| `graph_edges` | 4-direction adjacency lists from `getNeighbors()` |
+| `bfs_runs` | Each `bfsTravarsel()` run (start, goal, found, shortest path length) |
+| `bfs_visited` | Visitation order and parent map for each discovered node |
+| `bfs_path` | Reconstructed shortest path (`start -> goal`) |
+
+The schema also seeds the exact sample grid and BFS result shown above (11 graph nodes, 28 edges, 10 visited cells, 4-move shortest path).
+
+### 4. Verify the database
+
+```bash
+docker exec BFS psql -U BFS -d BFS -c "\dt"
+docker exec BFS psql -U BFS -d BFS -c "SELECT step_order, y, x FROM bfs_path ORDER BY step_order;"
+```
+
+Or connect from your app/drizzle client using the `DATABASE_URL` above:
+
+```bash
+npx drizzle-kit push   # optional: sync Drizzle schema.ts with the database
+```

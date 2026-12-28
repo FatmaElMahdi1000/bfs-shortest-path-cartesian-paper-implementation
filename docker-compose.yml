@@ -1,0 +1,23 @@
+name: bfs-paper
+
+services:
+  db:
+    image: postgres:17
+    container_name: BFS
+    environment:
+      POSTGRES_USER: BFS
+      POSTGRES_PASSWORD: 123
+      POSTGRES_DB: BFS
+    ports:
+      - "56112:5432"
+    volumes:
+      - bfs-db:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/001_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U BFS -d BFS"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  bfs-db:
