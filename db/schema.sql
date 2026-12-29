@@ -1,4 +1,4 @@
--- =============================================================================
+﻿-- =============================================================================
 -- BFS Shortest Path in a Cartesian Area (Paper Implementation)
 -- PostgreSQL schema — initialized automatically by docker-compose.yml
 -- Connection: postgresql://BFS:123@localhost:56112/BFS

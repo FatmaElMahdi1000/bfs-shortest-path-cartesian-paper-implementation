@@ -1,0 +1,284 @@
+
+/* General page */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Tahoma, sans-serif;
+    font-size: 15px;
+    background-color: #faf8f5;
+    color: #334155;
+    margin: 0;
+}
+
+/* Main heading */
+
+.headings {
+    color: #5b4636;
+    text-align: center;
+    font-size: 34px;
+    letter-spacing: 2px;
+    margin: 35px 0 10px;
+
+    text-decoration: underline;
+    text-decoration-color: #c49a6c;
+    text-underline-offset: 8px;
+}
+
+/* Intro paragraph */
+
+.intro {
+    text-align: center;
+    color: #78716c;
+    margin: 25px 0 35px;
+}
+
+/* Student section */
+
+.studentInfo {
+    width: 90%;
+    max-width: 600px;
+    margin: 0 auto 40px;
+}
+
+fieldset {
+    border: 1px solid #d6c9bb;
+    border-radius: 12px;
+    padding: 25px;
+    background-color: #ffffff;
+    box-shadow: 0 4px 15px rgba(91, 70, 54, 0.07);
+}
+
+legend {
+    color: #5b4636;
+    font-size: 19px;
+    font-weight: bold;
+    padding: 0 12px;
+    letter-spacing: 1px;
+}
+
+/* Professor section */
+
+.Professor {
+    width: 90%;
+    max-width: 600px;
+    margin: 0 auto 40px;
+    padding: 25px;
+    background-color: #f2ece5;
+    border: 1px solid #e1d5c8;
+    border-radius: 12px;
+}
+
+.Professor h2 {
+    color: #5b4636;
+    text-align: center;
+    font-size: 20px;
+}
+
+#ForProfessor {
+    text-align: center;
+    color: #78716c;
+    line-height: 1.6;
+}
+
+/* Labels and inputs */
+
+label {
+    display: block;
+    margin-top: 15px;
+    font-weight: bold;
+    color: #334155;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    margin-top: 7px;
+    border: 1px solid #d6c9bb;
+    border-radius: 7px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input:focus {
+    border-color: #a47b55;
+    box-shadow: 0 0 0 3px rgba(196, 154, 108, 0.15);
+}
+
+/* Buttons */
+
+#accessButton,
+#addStudent {
+    display: block;
+    margin: 25px auto 5px;
+    padding: 12px 25px;
+
+    background-color: #5b4636;
+    color: white;
+
+    border: none;
+    border-radius: 8px;
+
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+#accessButton:hover,
+#addStudent:hover {
+    background-color: #80634c;
+    transform: translateY(-2px);
+}
+
+/* Small screens */
+
+@media (max-width: 600px) {
+    .headings {
+        font-size: 25px;
+    }
+
+    .studentInfo,
+    .Professor {
+        width: 92%;
+    }
+
+    fieldset {
+        padding: 18px;
+    }
+}
+
+
+
+/* BFS Learning Page */
+
+
+/* BFS Learning Page */
+
+.bfs-page {
+    background-color: #faf8f5;
+    color: #334155;
+}
+
+.bfs-header {
+    text-align: center;
+    padding: 25px;
+}
+
+.bfs-header a {
+    color: #80634c;
+    text-decoration: none;
+}
+
+.bfs-container {
+    width: 90%;
+    max-width: 850px;
+    margin: 20px auto;
+}
+
+.bfs-card {
+    background: white;
+    border: 1px solid #e5ded5;
+    border-radius: 10px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+}
+
+.bfs-card h2 {
+    color: #5b4636;
+}
+
+.bfs-card p,
+.bfs-card li {
+    line-height: 1.7;
+}
+
+.bfs-image {
+    display: block;
+    max-width: 100%;
+    max-height: 300px;
+    object-fit: contain;
+    margin: 20px auto;
+}
+
+.bfs-diagram {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    margin: 20px auto;
+}
+
+.maze {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    align-items: center;
+    margin: 25px 0;
+}
+
+.maze-row {
+    display: flex;
+    gap: 5px;
+}
+
+.maze-row span {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 5px;
+    font-weight: bold;
+}
+
+.cell {
+    background: #e8e1d8;
+    color: #334155;
+}
+
+.wall {
+    background: #5b4636;
+    color: white;
+}
+
+.start {
+    background: #c49a6c;
+    color: white;
+    padding: 3px;
+    border-radius: 5px;
+}
+
+.goal {
+    background: #334155;
+    color: white;
+    padding: 3px;
+    border-radius: 5px;
+}
+
+.maze-legend {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.bfs-conclusion {
+    border-left: 5px solid #c49a6c;
+}
+
+@media (max-width: 600px) {
+    .bfs-card {
+        padding: 15px;
+    }
+
+    .maze-row span {
+        width: 38px;
+        height: 38px;
+    }
+}

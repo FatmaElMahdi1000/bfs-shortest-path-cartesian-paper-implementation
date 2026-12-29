@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BFS Visualization</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .grid { display: inline-block; margin-top: 16px; }
+        .row { display: flex; }
+        .cell {
+            width: 48px; height: 48px; border: 1px solid #7a5a44;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: bold; background: #faf8f5;
+        }
+        .start { background: #c8e6c9; }
+        .goal { background: #ffccbc; }
+        .obstacle { background: #8d6e63; color: white; }
+        .visited { background: #fff59d; }
+        .path { background: #90caf9; }
+        .controls { margin: 16px 0; display: flex; gap: 10px; flex-wrap: wrap; }
+        .info { margin-top: 10px; }
+    </style>
+</head>
+<body class="bfs-page">
+<header class="bfs-header">
+    <h1 class="headings">BFS Visualization</h1>
+    <p>See how BFS explores the grid and finds the shortest path.</p>
+    <a href="./learn.html">← Back to Learn</a>
+</header>
+
+<main class="bfs-container">
+    <section class="bfs-card">
+        <h2>Grid (0 = walkable, 1 = obstacle, 2 = goal)</h2>
+
+        <div class="controls">
+            <button id="runBfs" type="button">Run BFS</button>
+            <button id="resetBfs" type="button">Reset</button>
+        </div>
+
+        <div id="grid" class="grid"></div>
+        <p id="info" class="info"></p>
+    </section>
+</main>
+
+<script>
+    const gridData = [
+        [0,0,0,0,0],
+        [1,0,0,0,1],
+        [1,0,2,0,1]
+    ];
+
+    const start = { y: 0, x: 0 };
+    const goal = { y: 2, x: 2 };
+    const directions = [
+        { y: -1, x: 0 }, // Up
+        { y: 1, x: 0 },  // Down
+        { y: 0, x: -1 }, // Left
+        { y: 0, x: 1 }   // Right
+    ];
+
+    const gridEl = document.getElementById("grid");
+    const infoEl = document.getElementById("info");
+
+    function key(pos) { return pos.x + "," + pos.y; }
+
+    function isValid(pos) {
+        return pos.y >= 0 && pos.y < gridData.length && pos.x >= 0 && pos.x < gridData[0].length;
+    }
+
+    function getNeighbors(pos) {
+        const neighbors = [];
+        for (const d of directions) {
+            const next = { y: pos.y + d.y, x: pos.x + d.x };
+            if (isValid(next) && gridData[next.y][next.x] !== 1) {
+                neighbors.push(next);
+            }
+        }
+        return neighbors;
+    }
+
+    function bfs() {
+        const queue = [start];
+        const visited = new Set([key(start)]);
+        const parent = new Map();
+        const visitedOrder = [start];
+        parent.set(key(start), null);
+
+        while (queue.length > 0) {
+            const current = queue.shift();
+            if (current.y === goal.y && current.x === goal.x) {
+                const path = [];
+                let cur = current;
+                while (cur) {
+                    path.push(cur);
+                    cur = parent.get(key(cur));
+                }
+                path.reverse();
+                return { visitedOrder, path };
+            }
+
+            for (const n of getNeighbors(current)) {
+                const k = key(n);
+                if (!visited.has(k)) {
+                    visited.add(k);
+                    parent.set(k, current);
+                    queue.push(n);
+                    visitedOrder.push(n);
+                }
+            }
+        }
+        return { visitedOrder, path: [] };
+    }
+
+    function draw(visitedSet = new Set(), pathSet = new Set()) {
+        gridEl.innerHTML = "";
+        for (let y = 0; y < gridData.length; y++) {
+            const row = document.createElement("div");
+            row.className = "row";
+            for (let x = 0; x < gridData[0].length; x++) {
+                const cell = document.createElement("div");
+                cell.className = "cell";
+                const k = x + "," + y;
+
+                if (gridData[y][x] === 1) cell.classList.add("obstacle");
+                if (y === start.y && x === start.x) { cell.classList.add("start"); cell.textContent = "S"; }
+                else if (y === goal.y && x === goal.x) { cell.classList.add("goal"); cell.textContent = "G"; }
+                else if (gridData[y][x] === 1) { cell.textContent = "1"; }
+                else { cell.textContent = "0"; }
+
+                if (visitedSet.has(k) && !(y === start.y && x === start.x) && !(y === goal.y && x === goal.x)) {
+                    cell.classList.add("visited");
+                }
+                if (pathSet.has(k) && !(y === start.y && x === start.x) && !(y === goal.y && x === goal.x)) {
+                    cell.classList.add("path");
+                }
+                row.appendChild(cell);
+            }
+            gridEl.appendChild(row);
+        }
+    }
+
+    async function run() {
+        const { visitedOrder, path } = bfs();
+        const visitedSet = new Set();
+        draw(visitedSet, new Set());
+        infoEl.textContent = "Exploring...";
+
+        for (const pos of visitedOrder) {
+            visitedSet.add(key(pos));
+            draw(visitedSet, new Set());
+            await new Promise(r => setTimeout(r, 350));
+        }
+
+        const pathSet = new Set(path.map(key));
+        draw(visitedSet, pathSet);
+        infoEl.textContent = "Shortest path: " + path.map(p => "(" + p.y + "," + p.x + ")").join(" -> ");
+    }
+
+    document.getElementById("runBfs").addEventListener("click", run);
+    document.getElementById("resetBfs").addEventListener("click", () => {
+        infoEl.textContent = "";
+        draw();
+    });
+
+    draw();
+</script>
+</body>
+</html>

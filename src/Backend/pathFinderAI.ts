@@ -1,4 +1,6 @@
 
+import { Router } from "express";
+
 //2d Array pos
 interface position
 {
@@ -259,3 +261,13 @@ const graph = buildGraph(grid);
 const result = bfsTravarsel(graph, start, goal);
 
 console.log("BFS result:", result);
+
+const bfsRouter = Router();
+
+bfsRouter.get("/run", (_req, res) => {
+    const g = buildGraph(grid);
+    const r = bfsTravarsel(g, start, goal);
+    return res.json(r);
+});
+
+export default bfsRouter;

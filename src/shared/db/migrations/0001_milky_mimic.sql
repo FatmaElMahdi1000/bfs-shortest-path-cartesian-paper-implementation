@@ -1,0 +1,1 @@
+ALTER TABLE "Login" RENAME TO "studentTable";

@@ -1,0 +1,246 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Understanding BFS</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body class="bfs-page">
+
+<header class="bfs-header">
+    <h1 class="headings">Breadth-First Search (BFS)</h1>
+    <p>Understanding how an AI finds its way through a problem.</p>
+    <a href="./index.html">← Back to Home</a>
+</header>
+
+<main class="bfs-container">
+
+    <section class="bfs-card">
+        <h2>1. What is BFS?</h2>
+
+        <p>
+            Breadth-First Search (BFS) is a search algorithm.
+            It explores nearby positions first, then moves to
+            positions further away.
+        </p>
+
+        <p>
+            Imagine looking for an exit in a maze. Instead of
+            randomly moving around, BFS explores all possible
+            nearby paths before going further.
+        </p>
+
+        <img
+                class="bfs-image"
+                src="https://upload.wikimedia.org/wikipedia/commons/4/46/Animated_BFS.gif"
+                alt="Breadth First Search exploring a graph"
+        >
+    </section>
+
+    <section class="bfs-card">
+        <h2>2. How does BFS relate to Classical AI?</h2>
+
+        <p>
+            Classical Artificial Intelligence focuses on solving
+            problems using logical methods, search algorithms,
+            and predefined rules.
+        </p>
+
+        <p>
+            BFS is an example of an <strong>uninformed search algorithm</strong>.
+            This means it does not know which direction is closer
+            to the goal. It simply explores systematically.
+        </p>
+
+        <ul>
+            <li><strong>Initial state:</strong> Where the search starts.</li>
+            <li><strong>Goal state:</strong> The destination we want to reach.</li>
+            <li><strong>Actions:</strong> The possible movements.</li>
+            <li><strong>Search:</strong> Exploring possible states until the goal is found.</li>
+        </ul>
+    </section>
+
+    <section class="bfs-card">
+        <h2>3. How does BFS explore?</h2>
+
+        <p>
+            BFS explores nodes level by level. It uses a
+            <strong>Queue</strong>, which follows FIFO:
+            First In, First Out.
+        </p>
+
+        <svg class="bfs-diagram" viewBox="0 0 600 260"
+             role="img" aria-label="BFS graph exploration levels">
+
+            <g stroke="#80634c" stroke-width="2" fill="none">
+                <path d="M300 40 L150 120"/>
+                <path d="M300 40 L450 120"/>
+                <path d="M150 120 L80 210"/>
+                <path d="M150 120 L220 210"/>
+                <path d="M450 120 L380 210"/>
+                <path d="M450 120 L520 210"/>
+                <path d="M220 210 L380 210"/>
+                <path d="M150 120 L380 210"/>
+            </g>
+
+            <g fill="#c49a6c" stroke="#5b4636" stroke-width="2">
+                <circle cx="300" cy="40" r="22"/>
+                <circle cx="150" cy="120" r="22"/>
+                <circle cx="450" cy="120" r="22"/>
+            </g>
+
+            <g fill="#faf8f5" stroke="#5b4636" stroke-width="2">
+                <circle cx="80" cy="210" r="22"/>
+                <circle cx="220" cy="210" r="22"/>
+                <circle cx="380" cy="210" r="22"/>
+                <circle cx="520" cy="210" r="22"/>
+            </g>
+
+            <g fill="#1e293b" font-size="15"
+               text-anchor="middle" font-weight="bold">
+                <text x="300" y="45">A</text>
+                <text x="150" y="125">B</text>
+                <text x="450" y="125">C</text>
+                <text x="80" y="215">D</text>
+                <text x="220" y="215">E</text>
+                <text x="380" y="215">F</text>
+                <text x="520" y="215">G</text>
+            </g>
+        </svg>
+
+        <p>
+            BFS starts at A, visits B and C, and then explores
+            D, E, F, and G. This is a <strong>graph</strong> (nodes can have
+            more than one connection), so BFS also uses a visited set to avoid
+            checking the same node again.
+        </p>
+
+        <p><strong>The main concepts:</strong></p>
+        <ul>
+            <li><strong>Queue:</strong> Stores positions waiting to be explored.</li>
+            <li><strong>Visited Set:</strong> Prevents visiting the same position again.</li>
+            <li><strong>Parent Map:</strong> Remembers where each position came from to rebuild the path.</li>
+        </ul>
+    </section>
+
+    <section class="bfs-card">
+        <h2>4. Applying BFS to our maze</h2>
+
+        <p>
+            In our TypeScript project, we represent the maze
+            using a 2D array.
+        </p>
+
+        <div class="maze">
+            <div class="maze-row">
+                <span class="start">S</span>
+                <span class="cell">0</span>
+                <span class="cell">0</span>
+                <span class="cell">0</span>
+                <span class="cell">0</span>
+            </div>
+
+            <div class="maze-row">
+                <span class="wall">1</span>
+                <span class="cell">0</span>
+                <span class="cell">0</span>
+                <span class="cell">0</span>
+                <span class="wall">1</span>
+            </div>
+
+            <div class="maze-row">
+                <span class="wall">1</span>
+                <span class="cell">0</span>
+                <span class="goal">G</span>
+                <span class="cell">0</span>
+                <span class="wall">1</span>
+            </div>
+        </div>
+
+        <p class="maze-legend">
+            <span class="start">S</span> Start
+            <span class="wall">1</span> Obstacle
+            <span class="goal">G</span> Goal
+            <span class="cell">0</span> Walkable
+        </p>
+
+        <p>
+            Our grid uses:
+        </p>
+
+        <ul>
+            <li>0 = Walkable position</li>
+            <li>1 = Obstacle</li>
+            <li>2 = Goal</li>
+        </ul>
+
+        <p>
+            The algorithm starts at (0,0), explores valid
+            neighboring positions, and searches for the goal
+            at (2,2).
+        </p>
+    </section>
+
+    <section class="bfs-card">
+        <h2>5. Why do we use a Graph?</h2>
+
+        <p>
+            A grid is a visual representation of our maze.
+            But BFS works by exploring a graph.
+        </p>
+
+        <p>
+            We convert every walkable grid position into a
+            graph node. The connections between nodes represent
+            possible movements: up, down, left, and right.
+        </p>
+
+        <p>
+            Our <code>buildGraph()</code> function creates
+            these connections using a TypeScript Map.
+        </p>
+    </section>
+
+    <section class="bfs-card">
+        <h2>6. Why does BFS find the shortest path?</h2>
+
+        <p>
+            BFS explores positions according to their distance
+            from the starting point.
+        </p>
+
+        <p>
+            It checks all positions one movement away before
+            checking positions two movements away.
+        </p>
+
+        <p>
+            Therefore, when all movements have equal cost,
+            the first time BFS reaches the goal, it has found
+            a path with the fewest movements.
+        </p>
+    </section>
+
+    <section class="bfs-card bfs-conclusion">
+        <h2>Conclusion</h2>
+
+        <p>
+            BFS is a classical AI search technique that
+            systematically explores possible states to find
+            a goal. By representing our maze as a graph,
+            we can use BFS to find the shortest path.
+        </p>
+
+        <p>
+            <a class="btn-link" href="./visualization.html">Go to BFS Visualization →</a>
+        </p>
+    </section>
+
+</main>
+<script type="module" src="/src/Frontend/ts/student.js"></script>
+
+</body>
+</html>

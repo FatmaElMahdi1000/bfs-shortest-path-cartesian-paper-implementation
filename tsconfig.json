@@ -37,10 +37,8 @@
     },
     "include": [
         "src",
-        "tests",
         "drizzle.config.ts",
-        ".next/types/**/*.ts",
-        ".next/dev/types/**/*.ts"
+      "src/Frontend"
     ],
     "exclude": [
         "node_modules"

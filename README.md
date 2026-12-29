@@ -13,24 +13,40 @@ This project models a 2D Cartesian grid as a graph and uses **Breadth-First Sear
 - Converts walkable grid cells into a **graph** (`Map<string, position[]>`) where each node is connected to its valid 4-direction neighbors.
 - Runs **BFS** from a start position to a goal position.
 - Reconstructs the **shortest path** using a `parent` map.
-- Includes a browser **visualizer** (`src/UI/visualization.html`) that animates BFS exploration and the final shortest path.
+- Includes a browser **visualizer** (`src/Frontend/html/visualization.html`) that animates BFS exploration and the final shortest path.
+- Includes a simple frontend (index/learn/visualization pages) and an Express backend for student access.
 - Includes a PostgreSQL schema (`db/schema.sql` + `src/schema.ts`) initialized with Docker Compose.
+
+## Live Demo (GitHub Pages)
+
+- Website: https://fatmaelmahdi1000.github.io/bfs-shortest-path-cartesian-paper-implementation/
+- Learning page: https://fatmaelmahdi1000.github.io/bfs-shortest-path-cartesian-paper-implementation/src/Frontend/html/learn.html
+- Visualization: https://fatmaelmahdi1000.github.io/bfs-shortest-path-cartesian-paper-implementation/src/Frontend/html/visualization.html
 
 ## Project structure
 
 ```text
 BFS-Paper/
-├── src/
-│   ├── pathFinderAI.ts        # Main implementation: grid helpers, graph building, BFS, path reconstruction
-│   ├── Queue.ts               # Small scratch/notes file showing the queue concept
-│   ├── schema.ts              # Drizzle ORM schema (Login form + BFS tables)
-│   └── UI/                    # Browser visualizer pages (index.html, visualization.html, learn.html)
-├── db/schema.sql              # PostgreSQL DDL + seeded sample BFS run
-├── docker-compose.yml         # postgres:17 on port 56112, loads db/schema.sql
-├── drizzle.config.ts          # Drizzle Kit configuration (uses DATABASE_URL)
-├── .env.example               # Example environment variables
-├── package.json               # Dependencies (TypeScript, tsx, drizzle-orm, drizzle-kit, zod)
-└── README.md
+??? src/
+?   ??? Backend/
+?   ?   ??? pathFinderAI.ts    # BFS implementation + /api/bfs route
+?   ?   ??? StudentsLogic.ts   # Student access/add logic + routes
+?   ?   ??? schema.ts          # Drizzle table (studentTable)
+?   ?   ??? Queue.ts           # Small scratch/notes file showing the queue concept
+?   ??? Frontend/
+?   ?   ??? html/              # index.html, learn.html, visualization.html
+?   ?   ??? css/style.css      # Styles
+?   ?   ??? ts/student.mts     # Frontend form logic (calls /api/students)
+?   ??? db/client.ts           # Drizzle/Postgres client
+?   ??? shared/config/env.ts   # Env loading/validation
+?   ??? server.ts              # Express server (API + page routes)
+??? db/schema.sql              # PostgreSQL DDL + seeded sample BFS run
+??? docker-compose.yml         # postgres:17 on port 56112, loads db/schema.sql
+??? drizzle.config.ts          # Drizzle Kit configuration (uses DATABASE_URL)
+??? vite.config.ts             # Vite dev server + /api proxy
+??? index.html                 # Root redirect (for GitHub Pages / Vite)
+??? .env.example               # Example environment variables
+??? README.md
 ```
 
 ---
@@ -260,7 +276,7 @@ y=2 |  #  |  *  |  G  |  .  |  #  |
 
 ```bash
 npm install
-npx tsx src/pathFinderAI.ts
+npx tsx src/Backend/pathFinderAI.ts
 ```
 
 Expected output:
@@ -285,7 +301,27 @@ BFS result: {
 
 ## Run the visualizer
 
-Open `src/UI/visualization.html` in a browser:
+## Run the frontend (Vite)
+
+```bash
+npm install
+npm run dev
+```
+
+Open the URL shown by Vite (for example `http://localhost:3005/`).
+
+## Run the backend (Express API)
+
+```bash
+npm install
+npx tsx src/server.ts
+```
+
+Backend runs on `http://localhost:3004`.
+
+## Run the visualizer
+
+Open `src/Frontend/html/visualization.html` in a browser (or use the Live Demo link above):
 
 1. Click a cell to place the **Start** (green).
 2. Click another cell to place the **Goal** (red).
@@ -298,7 +334,7 @@ Open `src/UI/visualization.html` in a browser:
 
 - Movement is **4-directional** (up/down/left/right). Diagonal movement is not included.
 - The grid is unweighted, which is exactly the case where BFS gives the shortest path.
-- `src/Queue.ts` is a small learning/scratch file kept to show the queue idea; the main BFS logic lives in `src/pathFinderAI.ts`.
+- `src/Backend/Queue.ts` is a small learning/scratch file kept to show the queue idea; the main BFS logic lives in `src/Backend/pathFinderAI.ts`.
 
 ## Reference
 
